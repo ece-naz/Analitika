@@ -1,10 +1,11 @@
 import os
+import secrets
 from datetime import datetime, timedelta
 from typing import Optional
 import jwt
 import bcrypt
 
-SECRET_KEY = os.getenv("ANALITIKA_SECRET_KEY", "analitika_super_secret_key_development_only")
+SECRET_KEY = os.getenv("ANALITIKA_SECRET_KEY") or secrets.token_urlsafe(32)
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7 # 1 hafta
 

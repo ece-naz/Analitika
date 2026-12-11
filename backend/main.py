@@ -1,5 +1,6 @@
 import os
 import re
+import secrets
 import uuid
 import json
 import urllib.request
@@ -63,7 +64,7 @@ def seed_initial_data():
             sys_user = models.User(
                 username="Analitika",
                 email="system@analitika.ai",
-                hashed_password=auth.get_password_hash("analitika2026_system"),
+                hashed_password=auth.get_password_hash(secrets.token_urlsafe(24)),
                 university="Analitika Topluluk",
                 fields_of_interest="AI, Veri Bilimi, Eğitim",
                 bio="Veri bilimi ve yapay zeka öğrencileri için resmi topluluk hesabı.",
@@ -638,41 +639,6 @@ def connect_github(
     return current_user
 
 
-@app.put("/auth/password")
-def change_password(
-    payload: schemas.PasswordChangeRequest,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    if not auth.verify_password(payload.current_password, current_user.hashed_password):
-        raise HTTPException(status_code=400, detail="Mevcut şifreniz hatalı.")
-    if len(payload.new_password) < 6:
-        raise HTTPException(status_code=400, detail="Yeni şifre en az 6 karakter olmalıdır.")
-    current_user.hashed_password = auth.get_password_hash(payload.new_password)
-    db.commit()
-    return {"message": "Şifreniz başarıyla güncellendi."}
-
-
-@app.get("/notifications", response_model=List[schemas.NotificationResponse])
-def get_notifications(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    return (
-        db.query(models.Notification)
-        .filter(models.Notification.user_id == current_user.id)
-        .order_by(models.Notification.created_at.desc())
-        .limit(30)
-        .all()
-    )
-
-
-@app.post("/notifications/read-all")
-def mark_notifications_read(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    db.query(models.Notification).filter(
-        models.Notification.user_id == current_user.id, models.Notification.is_read == False
-    ).update({"is_read": True})
-    db.commit()
-    return {"message": "Tüm bildirimler okundu işaretlendi."}
-
-
 @app.post("/auth/connect/linkedin", response_model=schemas.UserResponse)
 def connect_linkedin(
     payload: schemas.LinkedInConnectRequest,
@@ -685,41 +651,6 @@ def connect_linkedin(
     db.commit()
     db.refresh(current_user)
     return current_user
-
-
-@app.put("/auth/password")
-def change_password(
-    payload: schemas.PasswordChangeRequest,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    if not auth.verify_password(payload.current_password, current_user.hashed_password):
-        raise HTTPException(status_code=400, detail="Mevcut şifreniz hatalı.")
-    if len(payload.new_password) < 6:
-        raise HTTPException(status_code=400, detail="Yeni şifre en az 6 karakter olmalıdır.")
-    current_user.hashed_password = auth.get_password_hash(payload.new_password)
-    db.commit()
-    return {"message": "Şifreniz başarıyla güncellendi."}
-
-
-@app.get("/notifications", response_model=List[schemas.NotificationResponse])
-def get_notifications(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    return (
-        db.query(models.Notification)
-        .filter(models.Notification.user_id == current_user.id)
-        .order_by(models.Notification.created_at.desc())
-        .limit(30)
-        .all()
-    )
-
-
-@app.post("/notifications/read-all")
-def mark_notifications_read(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    db.query(models.Notification).filter(
-        models.Notification.user_id == current_user.id, models.Notification.is_read == False
-    ).update({"is_read": True})
-    db.commit()
-    return {"message": "Tüm bildirimler okundu işaretlendi."}
 
 
 @app.delete("/auth/connect/{provider}", response_model=schemas.UserResponse)
@@ -740,41 +671,6 @@ def disconnect_social(
     db.commit()
     db.refresh(current_user)
     return current_user
-
-
-@app.put("/auth/password")
-def change_password(
-    payload: schemas.PasswordChangeRequest,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    if not auth.verify_password(payload.current_password, current_user.hashed_password):
-        raise HTTPException(status_code=400, detail="Mevcut şifreniz hatalı.")
-    if len(payload.new_password) < 6:
-        raise HTTPException(status_code=400, detail="Yeni şifre en az 6 karakter olmalıdır.")
-    current_user.hashed_password = auth.get_password_hash(payload.new_password)
-    db.commit()
-    return {"message": "Şifreniz başarıyla güncellendi."}
-
-
-@app.get("/notifications", response_model=List[schemas.NotificationResponse])
-def get_notifications(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    return (
-        db.query(models.Notification)
-        .filter(models.Notification.user_id == current_user.id)
-        .order_by(models.Notification.created_at.desc())
-        .limit(30)
-        .all()
-    )
-
-
-@app.post("/notifications/read-all")
-def mark_notifications_read(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    db.query(models.Notification).filter(
-        models.Notification.user_id == current_user.id, models.Notification.is_read == False
-    ).update({"is_read": True})
-    db.commit()
-    return {"message": "Tüm bildirimler okundu işaretlendi."}
 
 
 @app.get("/users/{user_id}", response_model=schemas.UserProfileResponse)

@@ -1,5 +1,6 @@
 import sqlite3
 import os
+import secrets
 import bcrypt
 
 def get_password_hash(password: str):
@@ -16,7 +17,7 @@ def seed():
     user = cur.fetchone()
     
     if not user:
-        hashed_pwd = get_password_hash("analitika2026_system")
+        hashed_pwd = get_password_hash(secrets.token_urlsafe(24))
         cur.execute("""
             INSERT INTO users (username, email, hashed_password, university, fields_of_interest, avatar_url)
             VALUES (?, ?, ?, ?, ?, ?)
