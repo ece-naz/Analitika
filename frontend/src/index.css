@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#000000] text-gray-200 overflow-x-hidden;
+  }
+}
+
+/* Instagram-style Animations */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-shake {
+  animation: shake 0.2s ease-in-out 0s 2;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* Custom Input Styles */
+.insta-input {
+  @apply w-full bg-[#121212] border border-[#262626] p-3 rounded-md outline-none focus:border-[#a8a8a8] transition-all text-sm placeholder:text-[#8e8e8e];
+}
+
+.insta-button {
+  @apply w-full bg-[#0095f6] hover:bg-[#1877f2] disabled:bg-[#0095f6]/50 text-white font-semibold p-2 rounded-lg transition-all text-sm mt-4;
+}
+
+/* Özel Scrollbar - Dark Mode Uyumu */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #000000; 
+}
+::-webkit-scrollbar-thumb {
+  background: #262626; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333; 
+}
+
+/* Utilities */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+

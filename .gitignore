@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+.env
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+backend/static/
+
+# Local database & user uploads
+backend/analitika.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
